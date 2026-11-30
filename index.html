@@ -751,14 +751,19 @@
 
     $('quote-form').hidden = true;
     $('done').hidden = false;
-    window.scrollTo(0, 0);
-    $('done-title').focus();
+    toTop();
+    $('done-title').focus({ preventScroll: true });
+  }
+
+  function toTop() {
+    if (window.parent !== window) window.parent.postMessage({ type: 'fomx-top' }, '*');
+    else window.scrollTo(0, 0);
   }
 
   function showForm() {
     $('done').hidden = true;
     $('quote-form').hidden = false;
-    window.scrollTo(0, 0);
+    toTop();
   }
 
   function reset() {
@@ -812,6 +817,25 @@
     });
   });
   $('start-again').addEventListener('click', function () { reset(); $('date-' + DATES[0].id).focus(); });
+})();
+</script>
+
+<script>
+/* Embedded in maxski.com: tell the page how tall the form is, so its frame always fits. */
+(function () {
+  if (window.parent === window) return;
+  var last = 0;
+  function send() {
+    var h = Math.ceil(document.body.getBoundingClientRect().height) + 24;
+    if (Math.abs(h - last) < 2) return;
+    last = h;
+    window.parent.postMessage({ type: 'fomx-height', height: h }, '*');
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(send).observe(document.body);
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  document.addEventListener('click', function () { setTimeout(send, 50); }, true);
+  send();
 })();
 </script>
 
